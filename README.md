@@ -44,4 +44,4 @@ Send the token as `Authorization: Bearer <token>` where login is needed.
 
 ## License
 
-All rights reserved. You are welcome to read the code. To use any of it, ask me first, and credit me if I say yes. See [LICENSE](LICENSE).
+You're welcome to read the code and learn from it. If you'd like to use it in your own project, please send me a message first. I'm happy to hear from you. The details are in the [LICENSE](LICENSE) file.
