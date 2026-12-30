@@ -41,3 +41,7 @@ Send the token as `Authorization: Bearer <token>` where login is needed.
 | PUT, DELETE | `/post/:postId` | yes |
 | GET, POST | `/comment` | yes |
 | PUT, DELETE | `/comment/:commentId` | yes |
+
+## License
+
+All rights reserved. You are welcome to read the code. To use any of it, ask me first, and credit me if I say yes. See [LICENSE](LICENSE).
