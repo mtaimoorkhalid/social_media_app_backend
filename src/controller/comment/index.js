@@ -20,7 +20,7 @@ const CommentController = {
   get: async (req, res) => {
     try {
       const comment = await CommentModel.findAll({
-        include: [UserModel, PostModel],
+        include: [{ model: UserModel, attributes: ["id", "name"] }, PostModel],
       });
 
       res.json({ message: "Got All Comments", comment });
@@ -32,7 +32,7 @@ const CommentController = {
     try {
       const params = req.params;
       const comment = await CommentModel.findByPk(params.PostId, {
-        include: [UserModel, PostModel],
+        include: [{ model: UserModel, attributes: ["id", "name"] }, PostModel],
       });
 
       res.json({ message: "Got Comment", comment });
@@ -70,16 +70,5 @@ const CommentController = {
       return res.status(500).json({ message: "Server Error", error: error });
     }
   },
-  // deleteAll: async (req, res) => {
-  //   try {
-  //     await CommentModel.destroy({
-  //       where: {},
-  //       truncate: true,
-  //     });
-  //     res.json({ message: "All comments deleted successfully" });
-  //   } catch (error) {
-  //     return res.status(500).json({ message: "Server Error", error: error });
-  //   }
-  // },
 };
 export default CommentController;

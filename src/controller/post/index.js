@@ -7,7 +7,6 @@ const PostController = {
     try {
       const { title, description } = req.body;
       const userId = req.user.id;
-      console.log(userId);
       const post = await PostModel.create({
         title,
         description,
@@ -20,7 +19,7 @@ const PostController = {
   },
   get: async (req, res) => {
     try {
-      const post = await PostModel.findAll({ include: [UserModel] });
+      const post = await PostModel.findAll({ include: [{ model: UserModel, attributes: ["id", "name"] }] });
       res.json({ message: "Got All Post", post });
     } catch (error) {
       return res.status(500).json({ message: "Server Error", error: error });
@@ -35,7 +34,7 @@ const PostController = {
         return res.status(404).json({ message: "Not User Found" });
       }
       post.title = title;
-      post.desription = description;
+      post.description = description;
       await post.save();
       res.json({ message: "Posts Updated", post });
     } catch (error) {

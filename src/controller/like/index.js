@@ -50,7 +50,7 @@ const LikeController = {
       }
       like.description = description;
       await like.save();
-      res.json({ message: "Like Update", comment });
+      res.json({ message: "Like Update", like });
     } catch (error) {
       return res.status(500).json({ message: "Server Error", error: error });
     }
@@ -85,4 +85,4 @@ const LikeController = {
     res.json({ message: "Wrong API Path" });
   },
 };
-export default CommentController;
+export default LikeController;

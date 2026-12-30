@@ -6,8 +6,8 @@ const PostRouter = Router();
 PostRouter.get("/post", PostController.get);
 PostRouter.post(
   "/post",
-  PostValidator.create,
   AuthenticateMiddleware,
+  PostValidator.create,
   PostController.create
 );
 PostRouter.put(
