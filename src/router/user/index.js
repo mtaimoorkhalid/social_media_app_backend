@@ -9,7 +9,6 @@ UserRouter.get(
   UserController.getProfile
 );
 UserRouter.get("/user", UserController.get);
-// UserRouter.get("/user/profile", AuthenticateMiddleware, UserController.getOne);
 UserRouter.put(
   "/user/update",
   AuthenticateMiddleware,
@@ -17,11 +16,10 @@ UserRouter.put(
   UserController.update
 );
 UserRouter.delete(
-  "/post/delete",
+  "/user/delete",
   AuthenticateMiddleware,
   UserController.delete
 );
-// UserRouter.delete("/post", UserController.deleteAll);
 
 UserRouter.get(
   "/user/getfollowers",

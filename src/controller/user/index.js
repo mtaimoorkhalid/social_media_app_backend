@@ -1,4 +1,5 @@
 import CommentModel from "../../model/comment/index.js";
+import bcrypt from "bcrypt";
 import UserModel from "../../model/user/index.js";
 import UserFollwerModel from "../../model/user/userFollowerModel.js";
 import PostModel from "../../model/post/index.js";
@@ -67,7 +68,9 @@ const UserController = {
 
   get: async (req, res) => {
     try {
-      const user = await UserModel.findAll();
+      const user = await UserModel.findAll({
+        attributes: { exclude: ["password"] },
+      });
       res.json({ message: "Got All Users", user });
     } catch (error) {
       return res.status(500).json({ message: "Server Error", error: error });
@@ -83,21 +86,20 @@ const UserController = {
       }
       user.name = name;
       user.email = email;
-      user.password = password;
-      user.save();
-      res.json({ message: "User Got Updated", user });
+      if (password) user.password = await bcrypt.hash(password, 10);
+      await user.save();
+      res.json({ message: "User Got Updated", user: { id: user.id, name, email } });
     } catch (error) {
       return res.status(500).json({ message: "Server Error", error: error });
     }
   },
   delete: async (req, res) => {
     try {
-      const param = req.params;
       const user = await UserModel.findByPk(req.user.id);
       if (!user) {
-        res.status(404).json({ message: "User Not Found" });
+        return res.status(404).json({ message: "User Not Found" });
       }
-      user.destroy();
+      await user.destroy();
       res.json({ message: "User Got Deleted" });
     } catch (error) {
       return res.status(500).json({ message: "Server Error", error: error });
@@ -107,12 +109,10 @@ const UserController = {
   follow: async (req, res) => {
     try {
       const { followingId } = req.body;
-      console.log(req.body);
-      const data = await UserFollwerModel.create({
+      await UserFollwerModel.create({
         followerId: req.user.id,
         followingId: followingId,
       });
-      console.log(data);
       res.json({ message: `You Followed User with ID ${followingId}` });
     } catch (error) {
       return res.json({ error });
@@ -121,11 +121,9 @@ const UserController = {
   unfollow: async (req, res) => {
     try {
       const { followingId } = req.body;
-      console.log(req.body);
-      const data = await UserFollwerModel.destroy({
+      await UserFollwerModel.destroy({
         where: { followerId: req.user.id, followingId: followingId },
       });
-      console.log(data);
       res.json({ message: `You Unfollowed User with ID ${followingId}` });
     } catch (error) {
       return res.json({ error });
@@ -134,53 +132,13 @@ const UserController = {
   removeFollower: async (req, res) => {
     try {
       const { followerId } = req.body;
-      console.log(req.body);
-      const data = await UserFollwerModel.destroy({
+      await UserFollwerModel.destroy({
         where: { followerId, followingId: req.user.id },
       });
-      console.log(data);
-      res.json({ message: `You Removed Follower with ID ${followingId}` });
+      res.json({ message: `You Removed Follower with ID ${followerId}` });
     } catch (error) {
       return res.json({ error });
     }
   },
-  // deleteAll: async (req, res) => {
-  //   try {
-  //     await UserModel.destroy();
-  //     res.json({ message: "All Users Deleted Sucessfully!" });
-  //   } catch (error) {
-  //     return res.status(500).json({ message: "Server Error", error: error });
-  //   }
-  // },
-  // getOne: async (req, res) => {
-  //   try {
-  //     console.log(req.user.id);
-  //     //const prams = req.params;
-  //     const user = await UserModel.findByPk(req.user.id, {
-  //       include: [CommentModel, PostModel, "followers", "followings"],
-  //     });
-  //     if (!user) {
-  //       return res.json({ message: "No Such User" });
-  //     }
-
-  //     res.json({ user });
-  //   } catch (error) {
-  //     return res.status(500).json({ message: "Server Error", error: error });
-  //   }
-  // },
-  // getFollowerById: async (req, res) => {
-  //   try {
-  //     const params = req.params;
-  //     const user = await UserModel.findByPk(req.user.id, {
-  //       include: ["follower", "following"],
-  //     });
-  //     if (!user) {
-  //       return res.json({ message: "No Followers" });
-  //     }
-  //     res.json({ message: "Got All Users", user });
-  //   } catch (error) {
-  //     return res.status(500).json({ message: "Server Error", error: error });
-  //   }
-  // },
 };
 export default UserController;

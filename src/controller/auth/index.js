@@ -1,8 +1,6 @@
 import UserModel from "../../model/user/index.js";
 import Jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-// passport.js
-// career counselinbg society
 const BLACKLIST = new Set();
 const AuthController = {
   login: async (req, res) => {
@@ -20,13 +18,13 @@ const AuthController = {
 
       const id = user.id;
       const response = Jwt.sign(
-        { id, email, password },
+        { id, email },
         process.env.JWT_SIGNATURE,
         {
           expiresIn: "40m",
         }
       );
-      res.json({ message: "Login Sucessfull", response });
+      res.json({ message: "Login Successful", response });
       if (response.error) {
         return res.json({ error: response.error });
       }
@@ -44,14 +42,17 @@ const AuthController = {
         return res.json({ message: "This Email Already Exist" });
       }
       const user = await UserModel.create({ name, email, password: hpassword });
-      res.json({ message: "User Created", user });
+      res.json({
+        message: "User Created",
+        user: { id: user.id, name: user.name, email: user.email },
+      });
     } catch (error) {
       return res.status(500).json({ message: "Server Error", error: error });
     }
   },
 
   logout: (req, res) => {
-    const token = req.headers.authorization.split(" ")[1];
+    const token = req.headers.authorization?.split(" ")[1];
     if (token) {
       BLACKLIST.add(token);
       return res.json({ message: "Token revoked" });
